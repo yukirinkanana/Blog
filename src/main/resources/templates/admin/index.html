@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8" />
+    <title>后台管理系统 - 首页</title>
+    <link rel="stylesheet" href="../../static/css/admin.css" th:href="@{/css/admin.css}" />
+</head>
+
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <div class="logo">博客管理系统</div>
+            <div class="admin-info">
+                <span>欢迎，<span th:text="${admin != null ? admin.username : '管理员'}">admin</span></span>
+                <a th:href="@{/admin/logout}" class="logout-btn">退出登录</a>
+            </div>
+        </div>
+
+        <div class="admin-main">
+            <div class="sidebar">
+                <a th:href="@{/admin/index}" class="menu-item active">
+                    <span class="menu-icon">📊</span>
+                    <span>后台首页</span>
+                </a>
+                <a th:href="@{/admin/users}" class="menu-item">
+                    <span class="menu-icon">👥</span>
+                    <span>用户管理</span>
+                </a>
+                <a th:href="@{/admin/logs}" class="menu-item">
+                    <span class="menu-icon">📝</span>
+                    <span>日志管理</span>
+                </a>
+                <a th:href="@{/admin/photos}" class="menu-item">
+                    <span class="menu-icon">🖼️</span>
+                    <span>相册管理</span>
+                </a>
+                <a th:href="@{/admin/messages}" class="menu-item">
+                    <span class="menu-icon">💬</span>
+                    <span>留言管理</span>
+                </a>
+                <a th:href="@{/admin/about}" class="menu-item">
+                    <span class="menu-icon">ℹ️</span>
+                    <span>关于页面</span>
+                </a>
+            </div>
+
+            <div class="content">
+                <div class="welcome-section" style="background: #fff; padding: 20px; 
+                    border-radius: 8px; margin-bottom: 20px; 
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    <h2 style="margin: 0; color: #016941;">👋 欢迎回来，
+                        <span th:text="${admin.username}">
+                            管理员
+                        </span>
+                    </h2>
+                    <p style="color: #666; margin-top: 10px;">今天是
+                        <span th:text="${#temporals.format(serverTime, 'yyyy年MM月dd日')}">
+                            2023年01月01日</span>，祝您心情愉快！
+                    </p>
+                </div>
+                <h2>仪表盘概览</h2>
+                <div class="dashboard-grid">
+                    <div class="stat-card blue">
+                        <div class="stat-icon">📝</div>
+                        <div class="stat-info">
+                            <h3 th:text="${logCount}">0</h3>
+                            <p>日志总数</p>
+                        </div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-icon">🖼️</div>
+                        <div class="stat-info">
+                            <h3 th:text="${photoCount}">0</h3>
+                            <p>相册照片</p>
+                        </div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-icon">💬</div>
+                        <div class="stat-info">
+                            <h3 th:text="${messageCount}">0</h3>
+                            <p>留言互动</p>
+                        </div>
+                    </div>
+                    <div class="stat-card purple">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-info">
+                            <h3 th:text="${userCount}">0</h3>
+                            <p>注册用户</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="system-panel">
+                    <div class="panel-header">系统信息</div>
+                    <div class="panel-body">
+                        <table class="system-table">
+                            <tr>
+                                <td>服务器时间</td>
+                                <td th:text="${serverTime}">2023-01-01 12:00:00</td>
+                            </tr>
+                            <tr>
+                                <td>操作系统</td>
+                                <td th:text="${osName}">Windows 11</td>
+                            </tr>
+                            <tr>
+                                <td>Java 版本</td>
+                                <td th:text="${javaVersion}">17.0.2</td>
+                            </tr>
+                            <tr>
+                                <td>技术栈</td>
+                                <td>Spring Boot 3 + MyBatis-Flex</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,52 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8" />
+    <title th:text="${log.title} + ' - 博客世界'">日志详情 - 博客世界</title>
+    <link rel="stylesheet" href="../static/css/style.css" th:href="@{/css/style.css}" />
+</head>
+
+<body>
+    <div class="banner">
+        <img src="../static/images/banner.gif" th:src="@{/images/banner.gif}">
+    </div>
+    <div class="nav">
+        <ul>
+            <li><a href="index.html" th:href="@{/index}">首页</a></li>
+            <li class="active"><a href="log.html" th:href="@{/log}">日志</a></li>
+            <li><a href="photo.html" th:href="@{/photo}">相册</a></li>
+            <li><a href="message.html" th:href="@{/message}">留言板</a></li>
+            <li><a href="about.html" th:href="@{/about}">关于我</a></li>
+            <li class="search-li">
+                <div class="search">
+                    <p>站内搜索</p>
+                    <form th:action="@{/log}" method="get" style="display: inline;">
+                        <input type="text" name="keyword" class="input1" placeholder="搜索日志..." />
+                        <input type="submit" value="搜索" class="input2">
+                    </form>
+                </div>
+            </li>
+        </ul>
+    </div>
+    <div class="main">
+        <div class="log-detail">
+            <div class="breadcrumb">
+                当前位置：<a href="index.html" th:href="@{/index}">首页</a> &gt;
+                <a th:href="@{/log(page=${fromPage != null ? fromPage : 1})}">日志</a> &gt; 正文
+            </div>
+            <h1 class="title" th:text="${log.title}"></h1>
+            <div class="meta">
+                发布时间：<span th:text="${#temporals.format(log.time, 'yyyy年MM月dd日 HH:mm')}"></span>
+            </div>
+            <div class="content" th:text="${log.content}">
+                日志内容...
+            </div>
+        </div>
+    </div>
+    <div class="footer">
+        <p>BLOG公司版权所有 1997-2022</p>
+    </div>
+</body>
+
+</html>

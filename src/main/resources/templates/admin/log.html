@@ -1,0 +1,270 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8" />
+    <title>日志管理 - 后台管理系统</title>
+    <link rel="stylesheet" href="../../static/css/admin.css" th:href="@{/css/admin.css}" />
+</head>
+
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <div class="logo">博客管理系统</div>
+            <div class="admin-info">
+                <span>欢迎，管理员</span>
+                <a th:href="@{/admin/logout}" class="logout-btn">退出登录</a>
+            </div>
+        </div>
+
+        <div class="admin-main">
+            <div class="sidebar">
+                <a th:href="@{/admin/index}" class="menu-item">
+                    <span class="menu-icon">📊</span>
+                    <span>后台首页</span>
+                </a>
+                <a th:href="@{/admin/users}" class="menu-item">
+                    <span class="menu-icon">👥</span>
+                    <span>用户管理</span>
+                </a>
+                <a th:href="@{/admin/logs}" class="menu-item active">
+                    <span class="menu-icon">📝</span>
+                    <span>日志管理</span>
+                </a>
+                <a th:href="@{/admin/photos}" class="menu-item">
+                    <span class="menu-icon">🖼️</span>
+                    <span>相册管理</span>
+                </a>
+                <a th:href="@{/admin/messages}" class="menu-item">
+                    <span class="menu-icon">💬</span>
+                    <span>留言管理</span>
+                </a>
+                <a th:href="@{/admin/about}" class="menu-item">
+                    <span class="menu-icon">ℹ️</span>
+                    <span>关于页面</span>
+                </a>
+            </div>
+
+            <div class="content">
+                <h2>日志管理</h2>
+
+                <div style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+                    <button onclick="showAddModal()" class="btn btn-primary">+ 添加日志</button>
+                    <form th:action="@{/admin/logs}" method="get" style="display: flex; gap: 10px;">
+                        <input type="text" name="keyword" th:value="${keyword}" placeholder="搜索标题..."
+                            class="form-control" style="width: 200px;">
+                        <button type="submit" class="btn btn-primary">搜索</button>
+                        <a th:href="@{/admin/logs}" class="btn" th:if="${keyword != null}">清除</a>
+                    </form>
+                </div>
+
+                <div class="data-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th class="sortable-header">
+                                    <a th:href="@{/admin/logs(page=${currentPage}, sortBy='id', order=${sortBy == 'id' && order == 'asc' ? 'desc' : 'asc'})}"
+                                        class="sort-link">
+                                        <span class="header-text">ID</span>
+                                        <span class="sort-icons">
+                                            <span class="sort-asc"
+                                                th:classappend="${sortBy == 'id' && order == 'asc' ? 'active' : ''}">▲</span>
+                                            <span class="sort-desc"
+                                                th:classappend="${sortBy == 'id' && order == 'desc' ? 'active' : ''}">▼</span>
+                                        </span>
+                                    </a>
+                                </th>
+                                <th class="sortable-header">
+                                    <a th:href="@{/admin/logs(page=${currentPage}, sortBy='title', order=${sortBy == 'title' && order == 'asc' ? 'desc' : 'asc'})}"
+                                        class="sort-link">
+                                        <span class="header-text">标题</span>
+                                        <span class="sort-icons">
+                                            <span class="sort-asc"
+                                                th:classappend="${sortBy == 'title' && order == 'asc' ? 'active' : ''}">▲</span>
+                                            <span class="sort-desc"
+                                                th:classappend="${sortBy == 'title' && order == 'desc' ? 'active' : ''}">▼</span>
+                                        </span>
+                                    </a>
+                                </th>
+                                <th class="sortable-header">
+                                    <a th:href="@{/admin/logs(page=${currentPage}, sortBy='time', order=${sortBy == 'time' && order == 'asc' ? 'desc' : 'asc'})}"
+                                        class="sort-link">
+                                        <span class="header-text">发布时间</span>
+                                        <span class="sort-icons">
+                                            <span class="sort-asc"
+                                                th:classappend="${sortBy == 'time' && order == 'asc' ? 'active' : ''}">▲</span>
+                                            <span class="sort-desc"
+                                                th:classappend="${sortBy == 'time' && order == 'desc' ? 'active' : ''}">▼</span>
+                                        </span>
+                                    </a>
+                                </th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="log, iterStat : ${logs}">
+                                <td th:text="${log.id}">1</td>
+                                <td th:text="${log.title}">日志标题</td>
+                                <td th:text="${#temporals.format(log.time, 'yyyy-MM-dd HH:mm')}">2024-01-01 12:00</td>
+                                <td class="action-btns">
+                                    <button class="btn btn-warning"
+                                        th:attr="data-id=${log.id},data-title=${log.title},data-content=${log.content}"
+                                        onclick="showEditModalData(this)">编辑</button>
+                                    <form th:action="@{/admin/logs/delete/{id}(id=${log.id})}" method="post"
+                                        style="display:inline;" onsubmit="return confirm('确定要删除该日志吗？');">
+                                        <button type="submit" class="btn btn-danger">删除</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(logs)}">
+                                <td colspan="4" class="empty-state">暂无日志数据</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination" th:if="${totalPages > 1}">
+                    <a th:href="@{/admin/logs(page=${currentPage - 1}, sortBy=${sortBy}, order=${order})}"
+                        th:if="${currentPage > 1}" class="page-btn">上一页</a>
+                    <span>第 <span th:text="${currentPage}">1</span> / <span th:text="${totalPages}">1</span> 页</span>
+                    <a th:href="@{/admin/logs(page=${currentPage + 1}, sortBy=${sortBy}, order=${order})}"
+                        th:if="${currentPage < totalPages}" class="page-btn">下一页</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">添加日志</h3>
+            <form th:action="@{/admin/logs/add}" method="post">
+                <div class="form-row">
+                    <label class="form-label">标题</label>
+                    <input type="text" name="title" class="form-control" required>
+                </div>
+                <div class="form-row">
+                    <label class="form-label">内容</label>
+                    <textarea name="content" class="form-control" rows="8" required></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" onclick="hideModal('addModal')" class="btn">取消</button>
+                    <button type="submit" class="btn btn-primary">提交</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">编辑日志</h3>
+            <form th:action="@{/admin/logs/update}" method="post">
+                <input type="hidden" name="id" id="editId">
+                <div class="form-row">
+                    <label class="form-label">标题</label>
+                    <input type="text" name="title" id="editTitle" class="form-control" required>
+                </div>
+                <div class="form-row">
+                    <label class="form-label">内容</label>
+                    <textarea name="content" id="editContent" class="form-control" rows="8" required></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" onclick="hideModal('editModal')" class="btn">取消</button>
+                    <button type="submit" class="btn btn-primary">更新</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <style>
+        .sortable-header {
+            white-space: nowrap;
+        }
+
+        .sort-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            color: inherit;
+            cursor: pointer;
+        }
+
+        .sort-link:hover {
+            color: #1890ff;
+        }
+
+        .header-text {
+            font-weight: 600;
+        }
+
+
+        .sort-icons {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 12px;
+            height: 18px;
+            line-height: 1;
+        }
+
+
+        .sort-asc,
+        .sort-desc {
+            font-size: 8px;
+            line-height: 9px;
+            color: #ccc;
+            transition: color 0.2s ease;
+        }
+
+
+        .sort-asc.active {
+            color: #1890ff;
+        }
+
+        .sort-desc.active {
+            color: #1890ff;
+        }
+
+
+        .sort-link:hover .sort-asc,
+        .sort-link:hover .sort-desc {
+            color: #91caff;
+        }
+
+        .sort-link:hover .sort-asc.active,
+        .sort-link:hover .sort-desc.active {
+            color: #1890ff;
+        }
+    </style>
+
+    <script>
+        function showAddModal() {
+            document.getElementById('addModal').classList.add('show');
+        }
+
+        function showEditModal(id, title, content) {
+            document.getElementById('editId').value = id;
+            document.getElementById('editTitle').value = title;
+            document.getElementById('editContent').value = content;
+            document.getElementById('editModal').classList.add('show');
+        }
+
+        function showEditModalData(btn) {
+            const id = btn.getAttribute('data-id');
+            const title = btn.getAttribute('data-title');
+            const content = btn.getAttribute('data-content');
+            showEditModal(id, title, content);
+        }
+
+        function hideModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        window.onclick = function (event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('show');
+            }
+        }
+    </script>
+</body>
+
+</html>

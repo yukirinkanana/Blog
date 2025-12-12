@@ -1,0 +1,75 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8" />
+    <title>博客世界 - 留言板</title>
+    <link rel="stylesheet" href="../static/css/style.css" th:href="@{/css/style.css}" />
+    <script src="../static/js/message.js" th:src="@{/js/message.js}"></script>
+</head>
+
+<body>
+    <div class="banner">
+        <img src="../static/images/banner.gif" th:src="@{/images/banner.gif}">
+    </div>
+    <div class="nav">
+        <ul>
+            <li><a href="index.html" th:href="@{/index}">首页</a></li>
+            <li><a href="log.html" th:href="@{/log}">日志</a></li>
+            <li><a href="photo.html" th:href="@{/photo}">相册</a></li>
+            <li class="active"><a href="message.html" th:href="@{/message}">留言板</a></li>
+            <li><a href="about.html" th:href="@{/about}">关于我</a></li>
+            <li class="search-li">
+                <div class="search">
+                    <p>站内搜索</p>
+                    <form th:action="@{/log}" method="get" style="display: inline;">
+                        <input type="text" name="keyword" class="input1" placeholder="搜索日志..." />
+                        <input type="submit" value="搜索" class="input2">
+                    </form>
+                </div>
+            </li>
+        </ul>
+    </div>
+    <div class="main">
+        <form th:action="@{/message/post}" method="post" class="message-form">
+            <textarea name="content" class="message-input" placeholder="写下你的留言..." required maxlength="500"></textarea>
+            <div class="message-form-actions">
+                <button type="submit" class="message-submit">发表留言</button>
+            </div>
+        </form>
+        <div class="message-separator">留言列表</div>
+        <div class="message-list">
+            <div th:if="${messages == null or messages.isEmpty()}" class="message-empty">
+                暂无留言
+            </div>
+            <div th:each="msg : ${messages}" class="message-item">
+                <div>
+                    <span class="message-user" th:text="${msg.userName}"
+                        th:style="${msg.userId == 0} ? 'color: red; font-weight: bold;' : ''">访客</span>
+
+                    <span class="message-time">
+                        <span th:text="${#temporals.format(msg.createTime, 'yyyy-MM-dd HH:mm')}">2025-01-01 12:00</span>
+                        <span th:if="${msg.isPinned}"
+                            style="background-color: #f5f5f5; color: #666; font-size: 11px; padding: 1px 6px; border: 1px solid #ddd; border-radius: 3px; margin-left: 8px; vertical-align: middle;">置顶</span>
+                    </span>
+                    <div th:if="${session.user != null and session.user.id == msg.userId}" class="message-actions">
+                        <span class="message-menu-trigger">...</span>
+                        <div class="message-menu">
+                            <a th:href="@{/message/delete(id=${msg.id})}" class="menu-item menu-delete"
+                                onclick="return confirm('确定要删除这条留言吗？')">删除</a>
+                            <a href="javascript:void(0)" class="menu-item menu-edit"
+                                th:attr="data-msg-id=${msg.id},data-msg-content=${msg.content}"
+                                onclick="editMessage(this.getAttribute('data-msg-id'), this.getAttribute('data-msg-content'))">修改</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="message-text" th:text="${msg.content}">留言内容...</div>
+            </div>
+        </div>
+    </div>
+    <div class="footer">
+        <p>BLOG公司版权所有 1997-2022</p>
+    </div>
+</body>
+
+</html>
